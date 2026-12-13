@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | [Attention](#attention) | Dynamic context weighting | Stage spotlight tracking relevant actors |
 | [Embeddings](#embeddings) | Meaning as coordinates | Library shelves organized by idea proximity |
-| [RAG](#rag) | External knowledge grounding | Open-book exam lookup before answering |
+| [RAG](#rag) | Lookup external knowledge | Open-book exam lookup before answering |
 | [MCP](#mcp) | Universal integration interface | USB-C plug standard for AI apps |
 | [Skills](#skills) | On-demand specialist playbook | Generalist cook pulling a specialist chef's recipe card per order |
 | [Harness](#harness) | Controlled execution runtime | Flight cockpit wrapped around a jet engine |
@@ -30,7 +30,7 @@
 
 ## RAG
 
-- **3-Word Hook:** External knowledge grounding
+- **3-Word Hook:** Lookup external knowledge
 - **Analogy:** Like taking an open-book exam where you look up the exact relevant pages before writing each answer instead of relying purely on memory. Your reasoning ability stays the same, but your facts come directly from verified reference material in front of you.
 - **Core Payoff:** Keeps model outputs accurate, current, and traceable to private or changing sources without retraining the model's weights.
 - **Not to be confused with:** **Fine-Tuning** — fine-tuning permanently updates a model's weights to reshape its behavior or internalized knowledge, whereas RAG leaves the weights untouched and supplies relevant reference material at query time.

@@ -21,3 +21,13 @@ Every concept entry follows the same four-part structure:
 | Domain | File | Concepts |
 | --- | --- | --- |
 | AI | [ai/core-concepts.md](ai/core-concepts.md) | Attention, Embeddings, RAG, MCP, Skills, Harness, Fine-Tuning |
+
+## Search Interface
+
+Run the local server to search concepts directly from your Markdown files in the browser:
+
+```sh
+python3 serve.py --open
+```
+
+The page reads every domain `.md` file automatically (and also works on any static host such as GitHub Pages by reading the `Domains` table above).
