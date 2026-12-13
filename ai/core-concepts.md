@@ -9,8 +9,10 @@
 | [RAG](#rag) | Lookup external knowledge | Open-book exam lookup before answering |
 | [MCP](#mcp) | Universal integration interface | USB-C plug standard for AI apps |
 | [Skills](#skills) | On-demand specialist playbook | Generalist cook pulling a specialist chef's recipe card per order |
-| [Harness](#harness) | Controlled execution runtime | Flight cockpit wrapped around a jet engine |
+| [Harness](#harness) | Runs, guides, constrains | Flight cockpit wrapped around a jet engine |
 | [Fine-Tuning](#fine-tuning) | Trained model specialization | Medical graduate completing a surgical residency |
+| [Grounding](#grounding) | Tied to reality | Journalist tying every claim to a checkable primary source |
+| [Sandbox](#sandbox) | Isolated execution environment | Sealed lab glovebox containing volatile experiments |
 
 ---
 
@@ -51,7 +53,7 @@
 
 ## Harness
 
-- **3-Word Hook:** Controlled execution runtime
+- **3-Word Hook:** Runs, guides, constrains
 - **Analogy:** Like a flight cockpit and autopilot system built around a jet engine: the engine generates raw thrust, while the cockpit manages fuel, instruments, safety limits, navigation loops, and recovery when turbulence hits. Without it, you only have raw power in isolation; with it, you can reliably fly from takeoff to landing.
 - **Core Payoff:** Turns a raw, stateless model into a reliable, steerable agent by managing its execution loop, context, state, permissions, and verification.
 - **Not to be confused with:** **Model** — the model is the reasoning engine that predicts the next output given context, whereas the harness is the surrounding software system that orchestrates prompts, tools, memory, sandboxing, and feedback loops around that model.
@@ -62,3 +64,17 @@
 - **Analogy:** Like sending a broadly educated medical graduate through a surgical residency so specialized habits become second nature. Instead of reading reminders off a clipboard before every incision, the doctor acts on internalized instincts shaped by targeted practice.
 - **Core Payoff:** Adapts a pretrained model's default behavior, style, or domain fluency directly into its learned parameters for faster, more consistent specialized performance.
 - **Not to be confused with:** **RAG** — RAG leaves the model unchanged and injects external reference material at query time, whereas fine-tuning runs additional training to bake specialized behavior or domain patterns directly into the model itself.
+
+## Grounding
+
+- **3-Word Hook:** Tied to reality
+- **Analogy:** Like a journalist who ties every claim in a story to a primary document, photo, or direct quote instead of writing from memory. No matter how smoothly the draft reads, every statement stays tethered to something real and checkable.
+- **Core Payoff:** Keeps a model's outputs or symbols tethered to verifiable evidence and real-world perception, cutting hallucinations and making results auditable.
+- **Not to be confused with:** **RAG** — RAG is one specific retrieval method (*looking up* external documents), whereas grounding is the broader goal of anchoring outputs to verifiable reality—whether via RAG, web search, tool outputs, or visual and sensor input.
+
+## Sandbox
+
+- **3-Word Hook:** Isolated execution environment
+- **Analogy:** Like a sealed lab glovebox where a scientist can freely mix and test volatile chemicals through built-in gloves. Even if an experiment sparks or spills inside, the glass barrier keeps the rest of the lab completely untouched.
+- **Core Payoff:** Lets an agent or program run code, commands, and untrusted inputs freely while capping the blast radius if something breaks or misbehaves.
+- **Not to be confused with:** **Harness** — the harness runs, guides, and constrains the agent's overall loop, whereas the sandbox is the isolated containment boundary where individual actions actually execute safely.
