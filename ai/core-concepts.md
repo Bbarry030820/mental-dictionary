@@ -8,7 +8,7 @@
 | [Embeddings](#embeddings) | Meaning as coordinates | Library shelves organized by idea proximity |
 | [RAG](#rag) | External knowledge grounding | Open-book exam lookup before answering |
 | [MCP](#mcp) | Universal integration interface | USB-C plug standard for AI apps |
-| [Skills](#skills) | Modular procedural expertise | Field manuals pulled off the shelf on demand |
+| [Skills](#skills) | On-demand specialist playbook | Generalist cook pulling a specialist chef's recipe card per order |
 | [Harness](#harness) | Controlled execution runtime | Flight cockpit wrapped around a jet engine |
 | [Fine-Tuning](#fine-tuning) | Trained model specialization | Medical graduate completing a surgical residency |
 
@@ -44,10 +44,10 @@
 
 ## Skills
 
-- **3-Word Hook:** Modular procedural expertise
-- **Analogy:** Like specialized field manuals a generalist technician pulls off the shelf only when a specific job arises—complete with checklists, conventions, and helper scripts. You do not retrain the technician or force them to memorize every manual upfront; they simply load the right playbook when the task calls for it.
-- **Core Payoff:** Packages repeatable domain workflows so an agent performs specialized tasks reliably without permanently bloating its base prompt.
-- **Not to be confused with:** **MCP** — MCP connects an agent to external tools and data (*what* it can access), whereas Skills teach the agent the domain procedures and judgment for using those capabilities well (*how* to do the job).
+- **3-Word Hook:** On-demand specialist playbook
+- **Analogy:** Like a generalist line cook who scans a short menu and pulls a specialist chef's recipe card only when that dish is ordered—complete with prep steps, plating standards, and hard-won shortcuts. The cook doesn't memorize every specialty upfront; they borrow the specialist's playbook the moment the order hits the kitchen.
+- **Core Payoff:** Bottles domain-expert workflows so a generalist agent executes specialized tasks reliably without permanently bloating its base prompt.
+- **Not to be confused with:** **MCP** — MCP gives the kitchen its appliances and ingredients (*what* it can access), whereas Skills are the specialist recipe cards (*how* to make the dish well).
 
 ## Harness
 
