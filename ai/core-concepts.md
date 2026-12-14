@@ -13,6 +13,7 @@
 | [Fine-Tuning](#fine-tuning) | Trained model specialization | Medical graduate completing a surgical residency |
 | [Grounding](#grounding) | Tied to reality | Journalist tying every claim to a checkable primary source |
 | [Sandbox](#sandbox) | Isolated execution environment | Sealed lab glovebox containing volatile experiments |
+| [Inference](#inference) | Trained models predict | Concert pianist performing on stage after months of rehearsal |
 
 ---
 
@@ -78,3 +79,10 @@
 - **Analogy:** Like a sealed lab glovebox where a scientist can freely mix and test volatile chemicals through built-in gloves. Even if an experiment sparks or spills inside, the glass barrier keeps the rest of the lab completely untouched.
 - **Core Payoff:** Lets an agent or program run code, commands, and untrusted inputs freely while capping the blast radius if something breaks or misbehaves.
 - **Not to be confused with:** **Harness** — the harness runs, guides, and constrains the agent's overall loop, whereas the sandbox is the isolated containment boundary where individual actions actually execute safely.
+
+## Inference
+
+- **3-Word Hook:** Trained models predict
+- **Analogy:** Like a concert pianist performing on stage after months of rehearsal. Rehearsal is where skill gets built; the performance is simply putting those already-learned reflexes to work on the sheet music in front of them.
+- **Core Payoff:** Turns a static, trained model into useful outputs—answers, predictions, classifications, or media—whenever new inputs arrive.
+- **Not to be confused with:** **Training (and Fine-Tuning)** — training updates a model's weights so it learns new patterns, whereas inference keeps the weights frozen and runs the model forward to produce outputs.
