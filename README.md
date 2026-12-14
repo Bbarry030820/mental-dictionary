@@ -20,7 +20,7 @@ Every concept entry follows the same four-part structure:
 
 | Domain | File | Concepts |
 | --- | --- | --- |
-| AI | [ai/core-concepts.md](ai/core-concepts.md) | Attention, Embeddings, RAG, MCP, Skills, Harness, Fine-Tuning, Grounding, Sandbox, Inference |
+| AI | [ai/core-concepts.md](ai/core-concepts.md) | Attention, Embeddings, RAG, MCP, Skills, Harness, Fine-Tuning, Grounding, Sandbox, Inference, Hallucination |
 
 ## Search Interface
 

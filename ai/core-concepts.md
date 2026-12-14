@@ -14,6 +14,7 @@
 | [Grounding](#grounding) | Tied to reality | Journalist tying every claim to a checkable primary source |
 | [Sandbox](#sandbox) | Isolated execution environment | Sealed lab glovebox containing volatile experiments |
 | [Inference](#inference) | Trained models predict | Concert pianist performing on stage after months of rehearsal |
+| [Hallucination](#hallucination) | Confident plausible invention | Improv actor inventing realistic details about an unread book |
 
 ---
 
@@ -86,3 +87,10 @@
 - **Analogy:** Like a concert pianist performing on stage after months of rehearsal. Rehearsal is where skill gets built; the performance is simply putting those already-learned reflexes to work on the sheet music in front of them.
 - **Core Payoff:** Turns a static, trained model into useful outputs—answers, predictions, classifications, or media—whenever new inputs arrive.
 - **Not to be confused with:** **Training (and Fine-Tuning)** — training updates a model's weights so it learns new patterns, whereas inference keeps the weights frozen and runs the model forward to produce outputs.
+
+## Hallucination
+
+- **3-Word Hook:** Confident plausible invention
+- **Analogy:** Like an improv actor asked about a book they never read who seamlessly invents realistic plot twists, character names, and quotes without breaking stride. The delivery sounds completely authoritative because they're optimizing for what fits the scene, not what actually exists.
+- **Core Payoff:** Recognizing it changes how you build with AI—treating fluent output as an untrusted draft until verified through grounding, tools, or evals.
+- **Not to be confused with:** **Lying** — lying means knowing the truth and choosing to deceive, whereas a hallucinating model has no intent; it simply predicts the most plausible pattern even when it isn't tied to reality.
