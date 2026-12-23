@@ -14,7 +14,8 @@ Every concept entry follows the same four-part structure:
 ## Conventions
 
 1. Keep every 3-word hook strictly three words and resilient to edge cases.
-2. Maintain a summary table at the top of every domain file and update it whenever a concept is added or edited.
+2. Write in plain, everyday English accessible to teens and complete beginners—no unexplained jargon, and no talking down.
+3. Maintain a summary table at the top of every domain file (and the `Domains` table below) whenever a concept is added or edited.
 
 ## Domains
 
