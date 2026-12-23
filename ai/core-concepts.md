@@ -86,7 +86,7 @@
 - **3-Word Hook:** Trained models predict
 - **Analogy:** Like a concert pianist performing on stage after months of rehearsal. Rehearsal is where skill gets built; the performance is simply putting those already-learned reflexes to work on the sheet music in front of them.
 - **Core Payoff:** Turns a static, trained model into useful outputs—answers, predictions, classifications, or media—whenever new inputs arrive.
-- **Not to be confused with:** **Training (and Fine-Tuning)** — training updates a model's weights so it learns new patterns, whereas inference keeps the weights frozen and runs the model forward to produce outputs.
+- **Not to be confused with:** **Training** (and **Fine-Tuning**) — training updates a model's weights so it learns new patterns, whereas inference keeps the weights frozen and runs the model forward to produce outputs.
 
 ## Hallucination
 

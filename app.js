@@ -3,6 +3,8 @@ const state = {
   domains: [],
   query: '',
   activeDomain: 'all',
+  selectedConceptId: null,
+  conceptById: new Map(),
   conceptMap: new Map(),
 };
 
@@ -253,9 +255,14 @@ async function loadDictionary() {
 
     state.concepts = results.flat();
     state.domains = [...new Set(state.concepts.map((c) => c.domain))];
-    state.conceptMap = new Map(
-      state.concepts.map((concept) => [normalize(concept.name), concept])
-    );
+    state.conceptById = new Map(state.concepts.map((concept) => [concept.id, concept]));
+    state.conceptMap = new Map();
+    for (const concept of state.concepts) {
+      const key = normalize(concept.name);
+      const list = state.conceptMap.get(key) || [];
+      list.push(concept);
+      state.conceptMap.set(key, list);
+    }
 
     renderDomainFilters();
     updateFooterMeta(files.length);
@@ -338,9 +345,9 @@ function scoreConcept(concept, rawQuery) {
   return score;
 }
 
-function getFilteredConcepts() {
+function getFilteredConcepts({ ignoreDomain = false } = {}) {
   const domainMatches =
-    state.activeDomain === 'all'
+    ignoreDomain || state.activeDomain === 'all'
       ? state.concepts
       : state.concepts.filter((c) => c.domain === state.activeDomain);
 
@@ -355,20 +362,32 @@ function getFilteredConcepts() {
     .map((entry) => entry.concept);
 }
 
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function buildHighlightFragment(text, rawQuery) {
   const fragment = document.createDocumentFragment();
-  const tokens = normalize(rawQuery)
+  const rawTerms = rawQuery
+    .trim()
+    .split(/\s+/)
+    .map((term) => term.replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, ''))
+    .filter((term) => term.length >= 2);
+
+  const normTokens = normalize(rawQuery)
     .split(/\s+/)
     .filter((token) => token.length >= 2);
+
+  const tokens = [...new Set([...rawTerms, ...normTokens].map((t) => t.toLowerCase()))];
 
   if (!text || tokens.length === 0) {
     fragment.append(document.createTextNode(text));
     return fragment;
   }
 
-  const escaped = [...new Set(tokens)]
+  const escaped = tokens
     .sort((a, b) => b.length - a.length)
-    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    .map(escapeRegExp);
 
   const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
   const parts = text.split(regex);
@@ -388,7 +407,25 @@ function buildHighlightFragment(text, rawQuery) {
   return fragment;
 }
 
-function renderInlineMarkdown(text, rawQuery, { enableCrosslinks = false } = {}) {
+function resolveCrosslink(rawName, currentConcept = null) {
+  const candidates = state.conceptMap.get(normalize(rawName));
+  if (!candidates || candidates.length === 0) return null;
+
+  if (currentConcept) {
+    const sameDomain = candidates.find(
+      (c) => c.domain === currentConcept.domain && c.id !== currentConcept.id
+    );
+    if (sameDomain) return sameDomain;
+  }
+
+  return candidates.find((c) => !currentConcept || c.id !== currentConcept.id) || candidates[0];
+}
+
+function renderInlineMarkdown(
+  text,
+  rawQuery,
+  { enableCrosslinks = false, currentConcept = null } = {}
+) {
   const fragment = document.createDocumentFragment();
   const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
   let lastIndex = 0;
@@ -402,14 +439,14 @@ function renderInlineMarkdown(text, rawQuery, { enableCrosslinks = false } = {})
     const token = match[0];
     if (token.startsWith('**') && token.endsWith('**')) {
       const inner = token.slice(2, -2);
-      const linkedConcept = enableCrosslinks ? state.conceptMap.get(normalize(inner)) : null;
+      const linkedConcept = enableCrosslinks ? resolveCrosslink(inner, currentConcept) : null;
 
       if (linkedConcept) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'concept-crosslink';
         button.append(buildHighlightFragment(inner, rawQuery));
-        button.addEventListener('click', () => selectConcept(linkedConcept.name));
+        button.addEventListener('click', () => selectConcept(linkedConcept));
         fragment.append(button);
       } else {
         const strong = document.createElement('strong');
@@ -453,6 +490,11 @@ function renderDomainFilters() {
     button.setAttribute('aria-pressed', String(state.activeDomain === domain));
     button.textContent = domain === 'all' ? 'All domains' : domain;
     button.addEventListener('click', () => {
+      if (state.selectedConceptId) {
+        state.selectedConceptId = null;
+        state.query = '';
+        elements.input.value = '';
+      }
       state.activeDomain = domain;
       updateDomainFilterButtons();
       syncUrl(false);
@@ -478,7 +520,7 @@ function renderQuickPicks(concepts) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'concept-chip';
-    button.addEventListener('click', () => selectConcept(concept.name));
+    button.addEventListener('click', () => selectConcept(concept));
 
     const title = document.createElement('span');
     title.className = 'chip-title';
@@ -516,13 +558,23 @@ function createFieldRow(label, value, rawQuery, options = {}) {
   return wrapper;
 }
 
+function stripInlineMarkdown(text) {
+  return text
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1');
+}
+
 function formatConceptForCopy(concept) {
   const lines = [concept.name];
-  if (concept.hook) lines.push(`3-Word Hook: ${concept.hook}`);
-  if (concept.analogy) lines.push(`Analogy: ${concept.analogy}`);
-  if (concept.corePayoff) lines.push(`Core Payoff: ${concept.corePayoff}`);
+  if (concept.hook) lines.push(`3-Word Hook: ${stripInlineMarkdown(concept.hook)}`);
+  if (concept.analogy) lines.push(`Analogy: ${stripInlineMarkdown(concept.analogy)}`);
+  if (concept.corePayoff) lines.push(`Core Payoff: ${stripInlineMarkdown(concept.corePayoff)}`);
   if (concept.notToBeConfusedWith) {
-    lines.push(`Not to be confused with: ${concept.notToBeConfusedWith.replace(/\*\*/g, '')}`);
+    lines.push(`Not to be confused with: ${stripInlineMarkdown(concept.notToBeConfusedWith)}`);
+  }
+  for (const extra of concept.extraFields) {
+    lines.push(`${extra.label}: ${stripInlineMarkdown(extra.value)}`);
   }
   return lines.join('\n');
 }
@@ -600,6 +652,7 @@ function createConceptCard(concept, rawQuery) {
     dl.append(
       createFieldRow('Not to be confused with', concept.notToBeConfusedWith, rawQuery, {
         enableCrosslinks: true,
+        currentConcept: concept,
       })
     );
   }
@@ -617,27 +670,91 @@ function createConceptCard(concept, rawQuery) {
   return article;
 }
 
-function renderEmptyState(query) {
+function findMentioningConcepts(selectedConcept) {
+  const nameNorm = normalize(selectedConcept.name);
+  if (!nameNorm) return [];
+
+  const phrasePattern = new RegExp(`(?:^| )${escapeRegExp(nameNorm)}(?: |$)`);
+  return state.concepts.filter(
+    (other) => other.id !== selectedConcept.id && phrasePattern.test(other.searchable)
+  );
+}
+
+function createRelatedMentions(mentions) {
+  const section = document.createElement('section');
+  section.className = 'related-mentions';
+
+  const heading = document.createElement('h3');
+  heading.className = 'related-heading';
+  heading.textContent = 'Mentioned in';
+
+  const list = document.createElement('div');
+  list.className = 'related-list';
+
+  for (const concept of mentions) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'related-pill';
+    button.textContent = concept.name;
+    button.addEventListener('click', () => selectConcept(concept));
+    list.append(button);
+  }
+
+  section.append(heading, list);
+  return section;
+}
+
+function renderEmptyState(query, otherMatches = []) {
   const box = document.createElement('div');
   box.className = 'empty-state';
 
   const heading = document.createElement('h3');
-  heading.textContent = `No concept matching “${query}”`;
+  heading.textContent =
+    state.activeDomain !== 'all'
+      ? `No concept matching “${query}” in ${state.activeDomain}`
+      : `No concept matching “${query}”`;
 
   const message = document.createElement('p');
-  message.textContent = 'Try another keyword, hook phrase, or clear the search to browse all concepts.';
+  const actions = document.createElement('div');
+  actions.className = 'empty-actions';
+
+  if (state.activeDomain !== 'all' && otherMatches.length > 0) {
+    const otherDomains = [...new Set(otherMatches.map((c) => c.domain))];
+    const matchWord = otherMatches.length === 1 ? 'match' : 'matches';
+    message.textContent = `Found ${otherMatches.length} ${matchWord} in ${otherDomains.join(', ')}.`;
+
+    const allDomainsButton = document.createElement('button');
+    allDomainsButton.type = 'button';
+    allDomainsButton.className = 'empty-reset empty-reset-primary';
+    allDomainsButton.textContent = 'Search all domains';
+    allDomainsButton.addEventListener('click', () => {
+      state.activeDomain = 'all';
+      updateDomainFilterButtons();
+      syncUrl(false);
+      render();
+    });
+    actions.append(allDomainsButton);
+  } else {
+    message.textContent = 'Try another keyword, hook phrase, or clear the search to browse all concepts.';
+  }
 
   const resetButton = document.createElement('button');
   resetButton.type = 'button';
   resetButton.className = 'empty-reset';
   resetButton.textContent = 'Show all concepts';
   resetButton.addEventListener('click', () => clearSearch());
+  actions.append(resetButton);
 
-  box.append(heading, message, resetButton);
+  box.append(heading, message, actions);
   elements.resultsList.append(box);
 }
 
-function updateDocumentTitle(matches) {
+function updateDocumentTitle(matches, selectedConcept = null) {
+  if (selectedConcept) {
+    document.title = `${selectedConcept.name} | Mental Dictionary`;
+    return;
+  }
+
   const trimmed = state.query.trim();
   if (!trimmed) {
     document.title = 'Mental Dictionary';
@@ -652,10 +769,34 @@ function updateDocumentTitle(matches) {
 
 function render() {
   const trimmed = state.query.trim();
-  const matches = getFilteredConcepts();
+  const selectedConcept = state.selectedConceptId
+    ? state.conceptById.get(state.selectedConceptId) || null
+    : null;
 
-  elements.clearBtn.hidden = trimmed.length === 0;
+  elements.clearBtn.hidden = trimmed.length === 0 && !selectedConcept;
   elements.resultsList.replaceChildren();
+
+  if (selectedConcept) {
+    elements.quickPicks.hidden = true;
+    updateDocumentTitle([selectedConcept], selectedConcept);
+
+    const status = `Viewing ${selectedConcept.name} (${selectedConcept.domain}).`;
+    elements.statusText.textContent = status;
+    announce(status);
+
+    const fragment = document.createDocumentFragment();
+    fragment.append(createConceptCard(selectedConcept, ''));
+
+    const mentions = findMentioningConcepts(selectedConcept);
+    if (mentions.length > 0) {
+      fragment.append(createRelatedMentions(mentions));
+    }
+
+    elements.resultsList.append(fragment);
+    return;
+  }
+
+  const matches = getFilteredConcepts();
   updateDocumentTitle(matches);
 
   if (!trimmed) {
@@ -672,10 +813,15 @@ function render() {
   elements.quickPicks.hidden = true;
 
   if (matches.length === 0) {
-    const status = `No results for “${trimmed}”.`;
+    const otherMatches =
+      state.activeDomain !== 'all' ? getFilteredConcepts({ ignoreDomain: true }) : [];
+    const status =
+      state.activeDomain !== 'all'
+        ? `No results for “${trimmed}” in ${state.activeDomain}.`
+        : `No results for “${trimmed}”.`;
     elements.statusText.textContent = status;
     announce(status);
-    renderEmptyState(trimmed);
+    renderEmptyState(trimmed, otherMatches);
     return;
   }
 
@@ -692,18 +838,34 @@ function render() {
 
 function syncUrl(push) {
   const url = new URL(window.location.href);
-  const trimmed = state.query.trim();
+  const selectedConcept = state.selectedConceptId
+    ? state.conceptById.get(state.selectedConceptId) || null
+    : null;
 
-  if (trimmed) {
-    url.searchParams.set('q', trimmed);
-  } else {
+  if (selectedConcept) {
     url.searchParams.delete('q');
-  }
-
-  if (state.activeDomain !== 'all') {
-    url.searchParams.set('domain', state.activeDomain);
+    url.searchParams.set('concept', selectedConcept.name);
+    const sameName = state.conceptMap.get(normalize(selectedConcept.name)) || [];
+    if (sameName.length > 1) {
+      url.searchParams.set('domain', selectedConcept.domain);
+    } else {
+      url.searchParams.delete('domain');
+    }
   } else {
-    url.searchParams.delete('domain');
+    url.searchParams.delete('concept');
+    const trimmed = state.query.trim();
+
+    if (trimmed) {
+      url.searchParams.set('q', trimmed);
+    } else {
+      url.searchParams.delete('q');
+    }
+
+    if (state.activeDomain !== 'all') {
+      url.searchParams.set('domain', state.activeDomain);
+    } else {
+      url.searchParams.delete('domain');
+    }
   }
 
   if (push) {
@@ -715,19 +877,52 @@ function syncUrl(push) {
 
 function applyUrlParams() {
   const params = new URLSearchParams(window.location.search);
+  const conceptParam = params.get('concept') || '';
   const q = params.get('q') || '';
   const domain = params.get('domain') || 'all';
 
+  if (conceptParam) {
+    const byId = state.conceptById.get(conceptParam);
+    const candidates = state.conceptMap.get(normalize(conceptParam)) || [];
+    const matched =
+      byId ||
+      (domain !== 'all' ? candidates.find((c) => c.domain === domain) : null) ||
+      candidates[0] ||
+      null;
+
+    if (matched) {
+      state.selectedConceptId = matched.id;
+      state.query = matched.name;
+      state.activeDomain = 'all';
+      elements.input.value = matched.name;
+      updateDomainFilterButtons();
+      return;
+    }
+
+    state.selectedConceptId = null;
+    state.query = conceptParam;
+    state.activeDomain = state.domains.includes(domain) ? domain : 'all';
+    elements.input.value = conceptParam;
+    updateDomainFilterButtons();
+    return;
+  }
+
+  state.selectedConceptId = null;
   state.query = q;
   state.activeDomain = state.domains.includes(domain) ? domain : 'all';
   elements.input.value = q;
   updateDomainFilterButtons();
 }
 
-function selectConcept(conceptName) {
-  state.query = conceptName;
+function selectConcept(concept) {
+  const target =
+    typeof concept === 'string' ? resolveCrosslink(concept) : concept;
+  if (!target) return;
+
+  state.selectedConceptId = target.id;
+  state.query = target.name;
   state.activeDomain = 'all';
-  elements.input.value = conceptName;
+  elements.input.value = target.name;
   updateDomainFilterButtons();
   syncUrl(true);
   render();
@@ -735,6 +930,7 @@ function selectConcept(conceptName) {
 }
 
 function clearSearch() {
+  state.selectedConceptId = null;
   state.query = '';
   state.activeDomain = 'all';
   elements.input.value = '';
@@ -745,6 +941,7 @@ function clearSearch() {
 }
 
 elements.input.addEventListener('input', (event) => {
+  state.selectedConceptId = null;
   state.query = event.target.value;
   syncUrl(false);
   render();
@@ -760,7 +957,7 @@ elements.input.addEventListener('keydown', (event) => {
     return;
   }
 
-  if (event.key === 'Escape' && elements.input.value) {
+  if (event.key === 'Escape' && (elements.input.value || state.selectedConceptId)) {
     event.preventDefault();
     clearSearch();
   }
@@ -768,7 +965,14 @@ elements.input.addEventListener('keydown', (event) => {
 
 elements.form.addEventListener('submit', (event) => {
   event.preventDefault();
-  state.query = elements.input.value;
+  const nextQuery = elements.input.value;
+  const selected = state.selectedConceptId
+    ? state.conceptById.get(state.selectedConceptId) || null
+    : null;
+  if (!selected || normalize(nextQuery) !== normalize(selected.name)) {
+    state.selectedConceptId = null;
+  }
+  state.query = nextQuery;
   syncUrl(true);
   render();
   const firstCard = elements.resultsList.querySelector('.concept-card');
