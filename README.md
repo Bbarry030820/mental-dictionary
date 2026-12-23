@@ -23,6 +23,7 @@ Every concept entry follows the same four-part structure:
 | --- | --- | --- |
 | AI | [ai/core-concepts.md](ai/core-concepts.md) | Attention, Embeddings, RAG, MCP, Skills, Harness, Fine-Tuning, Grounding, Sandbox, Inference, Hallucination |
 | Computer Science | [computer-science/core-concepts.md](computer-science/core-concepts.md) | Recursion, Hashing, Big-O Notation, Caching, Concurrency |
+| Java | [java/core-concepts.md](java/core-concepts.md) | JVM, Class, Object, Encapsulation, Inheritance, Polymorphism, Interface, Exception, Garbage Collection, Generics |
 
 ## Search Interface
 
