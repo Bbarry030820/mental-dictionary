@@ -14,6 +14,7 @@ Add a new concept to the personal dictionary by following these steps in order:
    - Check if the concept already exists in the file so you do not create a duplicate.
 
 3. **Draft the Entry (Do Not Write Yet):**
+   - Write in plain, everyday English accessible to teens and complete beginners (avoid unexplained jargon without sounding childish).
    - Propose a draft entry in chat using this exact format:
      - **3-Word Hook:** Functional, scalable across edge cases (avoid listing parts).
      - **Analogy:** 1–2 sentences mapping the core mechanism to a concrete, everyday situation.
