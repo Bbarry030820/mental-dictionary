@@ -3,10 +3,6 @@ name: add-concept
 description: Add a new concept to the personal 3-word hook and analogy dictionary
 ---
 
----
-description: Add a new concept to the personal 3-word hook and analogy dictionary
----
-
 Add a new concept to the personal dictionary by following these steps in order:
 
 1. **Identify Inputs:**
@@ -21,14 +17,15 @@ Add a new concept to the personal dictionary by following these steps in order:
    - Propose a draft entry in chat using this exact format:
      - **3-Word Hook:** Functional, scalable across edge cases (avoid listing parts).
      - **Analogy:** 1–2 sentences mapping the core mechanism to a concrete, everyday situation.
-     - **Core Payoff:** 1 sentence on what this unlocks.
+     - **Core Payoff:** 1 sentence on what this unlocks (for failure modes or anti-patterns, frame it around what recognizing the concept enables).
      - **Not to be confused with:** Closest neighboring concept + 1-line distinction.
    - Also draft the single new row for the domain file's top summary table.
 
 4. **Pause for User Confirmation:**
    - Stop and ask the user to approve the draft or rewrite the 3-word hook and analogy in their own words. Do not modify any files until the user confirms.
 
-5. **Update the Domain File:**
+5. **Update the Domain File and README:**
    - Once approved, insert the new row into the summary table at the top of the target domain file.
    - Append the full entry block to the bottom of the target domain file, preserving clean Markdown spacing.
-   - Show the user a concise summary of the updated file path and entry.
+   - Update the `Domains` table in `README.md` to include the new concept (and add a new domain row if a new domain file was created).
+   - Show the user a concise summary of the updated files and entry.
