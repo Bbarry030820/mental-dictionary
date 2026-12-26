@@ -9,6 +9,9 @@
 | [Big-O Notation](#big-o-notation) | How effort scales | How your commute changes when a city doubles in size |
 | [Caching](#caching) | Quick local copy | Paper takeout menu on the fridge that can go out of date |
 | [Concurrency](#concurrency) | Managing overlapping tasks | Solo chef juggling boiling, chopping, and plating across orders |
+| [Future and Promise](#future-and-promise) | Tracking pending results | Café buzzer letting you sit down while waiting for your order to finish |
+| [Lazy Loading](#lazy-loading) | Delaying data loading | Webpage keeping lower photos blank until you actually scroll down to them |
+| [Actor Model](#actor-model) | Messaging isolated workers | Office workers in separate rooms communicating only through inbox mail slots |
 
 ---
 
@@ -46,3 +49,24 @@
 - **Analogy:** Like a solo chef cooking three dinner orders at once—chopping veggies while the pasta boils and plating appetizers while the steak rests. Only one pair of hands is moving at any moment, yet all three meals move forward smoothly instead of waiting for one dish to finish completely before starting the next.
 - **Core Payoff:** Keeps apps smooth and responsive so waiting on something slow—like downloading a file or loading a webpage—doesn't freeze everything else you're trying to do.
 - **Not to be confused with:** **Parallelism** — parallelism literally does multiple tasks at the exact same instant using separate workers (like hiring three chefs in one kitchen), while concurrency is about smartly juggling overlapping tasks even with just one worker.
+
+## Future and Promise
+
+- **3-Word Hook:** Tracking pending results
+- **Analogy:** Like the vibrating buzzer a busy café hands you after you order: you don't have your food yet, so you can walk away, sit down, or chat with friends, and the buzzer represents your finished order the instant it's ready (or lets you know if the kitchen ran out).
+- **Core Payoff:** Lets a program kick off slow work—like downloading a file or querying a server—and keep doing other tasks while cleanly handling the result or failure whenever it arrives.
+- **Not to be confused with:** **Thread** — a **Thread** is an actual worker lane *running* code in the background, while a Future or Promise is the *receipt* representing the unfinished result that a background task will eventually hand back.
+
+## Lazy Loading
+
+- **3-Word Hook:** Delaying data loading
+- **Analogy:** Like scrolling through a photo-heavy webpage where pictures further down stay blank until you actually scroll near them: your phone doesn't waste time and battery downloading 200 photos you might never even look at.
+- **Core Payoff:** Makes apps start faster and use less memory by skipping heavy data, images, or database lookups until the exact moment the user or code actually asks for them.
+- **Not to be confused with:** **Cache-Aside** — **Cache-Aside** stores already-fetched data in a fast shortcut copy so *future* lookups are quicker, while Lazy Loading delays fetching something the *first* time until it is truly needed.
+
+## Actor Model
+
+- **3-Word Hook:** Messaging isolated workers
+- **Analogy:** Like office workers locked in separate rooms who never touch each other's desks: if one worker needs help, they drop a letter in another worker's inbox slot, and each person reads and answers their own mail one letter at a time—so two people never fight over the same paper.
+- **Core Payoff:** Prevents messy **Concurrency** bugs—like two threads corrupting the same data at once—by giving every worker private memory and letting them interact only by sending messages.
+- **Not to be confused with:** **Synchronization** — **Synchronization** lets multiple threads share the same memory and puts locks on the door so they take turns, while the Actor Model bans shared memory completely and uses private workers passing messages instead.
