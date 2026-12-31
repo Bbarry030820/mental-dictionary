@@ -19,14 +19,15 @@ Add a new concept to the personal dictionary by following these steps in order:
 
 3. **Draft the Entry (Do Not Write Yet):**
    - Propose a draft entry in chat using this exact format:
+     - **Mental Image:** 2–4 words naming one instantly picturable object or micro-scene that triggers the mechanism and stays visually distinct from neighboring concepts.
      - **3-Word Hook:** Functional, scalable across edge cases (avoid listing parts).
-     - **Analogy:** 1–2 sentences mapping the core mechanism to a concrete, everyday situation.
+     - **Analogy:** 1–2 sentences mapping the core mechanism to a concrete, everyday situation built directly from the mental image.
      - **Core Payoff:** 1 sentence on what this unlocks.
      - **Not to be confused with:** Closest neighboring concept + 1-line distinction.
-   - Also draft the single new row for the domain file's top summary table.
+   - Also draft the single new row (`Concept | Mental Image | 3-Word Hook`) for the domain file's top summary table.
 
 4. **Pause for User Confirmation:**
-   - Stop and ask the user to approve the draft or rewrite the 3-word hook and analogy in their own words. Do not modify any files until the user confirms.
+   - Stop and ask the user to approve the draft or swap the mental image, 3-word hook, and analogy for whatever fires fastest from their own memory. Do not modify any files until the user confirms.
 
 5. **Update the Domain File:**
    - Once approved, insert the new row into the summary table at the top of the target domain file.

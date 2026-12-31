@@ -98,6 +98,7 @@ function parseConceptFile(markdown, fileMeta) {
       return;
     }
 
+    const mentalImage = current.fields.get('mental image') || '';
     const hook = current.fields.get('3-word hook') || '';
     const analogy = current.fields.get('analogy') || '';
     const corePayoff = current.fields.get('core payoff') || '';
@@ -106,6 +107,7 @@ function parseConceptFile(markdown, fileMeta) {
     const extraFields = [];
     for (const [key, value] of current.fields.entries()) {
       if (
+        key !== 'mental image' &&
         key !== '3-word hook' &&
         key !== 'analogy' &&
         key !== 'core payoff' &&
@@ -116,12 +118,21 @@ function parseConceptFile(markdown, fileMeta) {
     }
 
     const fallbackText = current.extraLines.join(' ').trim();
-    if (hook || analogy || corePayoff || notToBeConfusedWith || extraFields.length || fallbackText) {
+    if (
+      mentalImage ||
+      hook ||
+      analogy ||
+      corePayoff ||
+      notToBeConfusedWith ||
+      extraFields.length ||
+      fallbackText
+    ) {
       concepts.push({
         id: `${fileMeta.path}#${current.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
         name: current.name,
         domain: fileMeta.domain || docTitle || formatDomainFromPath(fileMeta.path),
         sourcePath: fileMeta.path,
+        mentalImage,
         hook,
         analogy,
         corePayoff,
@@ -132,6 +143,7 @@ function parseConceptFile(markdown, fileMeta) {
           [
             current.name,
             fileMeta.domain,
+            mentalImage,
             hook,
             analogy,
             corePayoff,
@@ -299,6 +311,7 @@ function scoreConcept(concept, rawQuery) {
   const queryCompact = compact(rawQuery);
   const nameNorm = normalize(concept.name);
   const nameCompact = compact(concept.name);
+  const mentalImageNorm = normalize(concept.mentalImage || '');
   const hookNorm = normalize(concept.hook);
   const tokens = queryNorm.split(/\s+/).filter(Boolean);
 
@@ -310,6 +323,10 @@ function scoreConcept(concept, rawQuery) {
     score += 700;
   } else if (nameNorm.includes(queryNorm) || nameCompact.includes(queryCompact)) {
     score += 500;
+  }
+
+  if (mentalImageNorm && mentalImageNorm.includes(queryNorm)) {
+    score += 360;
   }
 
   if (hookNorm.includes(queryNorm)) {
@@ -328,6 +345,7 @@ function scoreConcept(concept, rawQuery) {
       score += 120;
       for (const token of tokens) {
         if (nameNorm.includes(token)) score += 60;
+        else if (mentalImageNorm && mentalImageNorm.includes(token)) score += 40;
         else if (hookNorm.includes(token)) score += 35;
       }
     } else if (score === 0) {
@@ -484,11 +502,20 @@ function renderQuickPicks(concepts) {
     title.className = 'chip-title';
     title.textContent = concept.name;
 
+    button.append(title);
+
+    if (concept.mentalImage) {
+      const image = document.createElement('span');
+      image.className = 'chip-image';
+      image.textContent = concept.mentalImage;
+      button.append(image);
+    }
+
     const hook = document.createElement('span');
     hook.className = 'chip-hook';
     hook.textContent = concept.hook || concept.analogy;
 
-    button.append(title, hook);
+    button.append(hook);
 
     if (state.domains.length > 1) {
       const domain = document.createElement('span');
@@ -518,6 +545,7 @@ function createFieldRow(label, value, rawQuery, options = {}) {
 
 function formatConceptForCopy(concept) {
   const lines = [concept.name];
+  if (concept.mentalImage) lines.push(`Mental Image: ${concept.mentalImage}`);
   if (concept.hook) lines.push(`3-Word Hook: ${concept.hook}`);
   if (concept.analogy) lines.push(`Analogy: ${concept.analogy}`);
   if (concept.corePayoff) lines.push(`Core Payoff: ${concept.corePayoff}`);
@@ -571,20 +599,43 @@ function createConceptCard(concept, rawQuery) {
   header.append(titleGroup, copyButton);
   article.append(header);
 
-  if (concept.hook) {
-    const hookBox = document.createElement('div');
-    hookBox.className = 'hook-callout';
+  if (concept.mentalImage || concept.hook) {
+    const triggerPair = document.createElement('div');
+    triggerPair.className = 'trigger-pair';
 
-    const hookLabel = document.createElement('span');
-    hookLabel.className = 'hook-label';
-    hookLabel.textContent = '3-Word Hook';
+    if (concept.mentalImage) {
+      const imageBox = document.createElement('div');
+      imageBox.className = 'mental-image-callout';
 
-    const hookValue = document.createElement('p');
-    hookValue.className = 'hook-value';
-    hookValue.append(renderInlineMarkdown(concept.hook, rawQuery));
+      const imageLabel = document.createElement('span');
+      imageLabel.className = 'callout-label';
+      imageLabel.textContent = 'Mental Image';
 
-    hookBox.append(hookLabel, hookValue);
-    article.append(hookBox);
+      const imageValue = document.createElement('p');
+      imageValue.className = 'callout-value';
+      imageValue.append(renderInlineMarkdown(concept.mentalImage, rawQuery));
+
+      imageBox.append(imageLabel, imageValue);
+      triggerPair.append(imageBox);
+    }
+
+    if (concept.hook) {
+      const hookBox = document.createElement('div');
+      hookBox.className = 'hook-callout';
+
+      const hookLabel = document.createElement('span');
+      hookLabel.className = 'callout-label';
+      hookLabel.textContent = '3-Word Hook';
+
+      const hookValue = document.createElement('p');
+      hookValue.className = 'callout-value';
+      hookValue.append(renderInlineMarkdown(concept.hook, rawQuery));
+
+      hookBox.append(hookLabel, hookValue);
+      triggerPair.append(hookBox);
+    }
+
+    article.append(triggerPair);
   }
 
   const dl = document.createElement('dl');
@@ -625,7 +676,8 @@ function renderEmptyState(query) {
   heading.textContent = `No concept matching “${query}”`;
 
   const message = document.createElement('p');
-  message.textContent = 'Try another keyword, hook phrase, or clear the search to browse all concepts.';
+  message.textContent =
+    'Try another keyword, mental image, or hook phrase—or clear the search to browse all concepts.';
 
   const resetButton = document.createElement('button');
   resetButton.type = 'button';
