@@ -15,6 +15,7 @@
 | [Sandbox](#sandbox) | Safe isolated workspace | Sealed science-lab glovebox for testing risky ingredients |
 | [Inference](#inference) | Running trained AI | Pianist performing on stage after months of practice |
 | [Hallucination](#hallucination) | Confidently inventing facts | Improv actor smoothly making up details about an unread book |
+| [Governance](#governance) | Accountable system oversight | Aviation safety board setting rules, approvals, and accountability for planes |
 
 ---
 
@@ -94,3 +95,10 @@
 - **Analogy:** Like an improv actor asked about a book they never read who smoothly makes up believable plot twists, character names, and quotes without pausing. They sound 100% sure because their goal is to keep the scene flowing smoothly, not to check what's actually true.
 - **Core Payoff:** Knowing this happens changes how you use AI—you treat smooth, confident answers as a rough draft until you double-check them with real sources, tools, or tests.
 - **Not to be confused with:** **Lying** — lying means knowing the truth and choosing to hide it on purpose, while a hallucinating AI has no intention to trick you; it is just guessing the most natural-sounding words even when they aren't true.
+
+## Governance
+
+- **3-Word Hook:** Accountable system oversight
+- **Analogy:** Like an aviation safety board that sets safety standards, assigns who is legally responsible for each plane, requires flight-recorder logs, and can ground a fleet if risks appear. It doesn't fly the plane itself—it sets the rules, approvals, and accountability that make flying trustworthy at scale.
+- **Core Payoff:** Lets teams use AI responsibly at scale by turning big ideas about safety and fairness into clear ownership, checkable decisions, and repeatable risk checks.
+- **Not to be confused with:** **Guardrails** — guardrails are the automatic safety filters that block bad inputs or outputs in the moment, while governance is the bigger system of rules, owners, approvals, and audits that decides which safety checks exist and who is responsible for them.
